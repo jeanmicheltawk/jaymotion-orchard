@@ -326,6 +326,9 @@ const PACKS={p2:{t:1795615600000,items:[
  ['Jallab slush and mint lemonade','Frozen jallab with pine nuts and a fresh mint lemonade for summer.','food'],
  ['Post-gym protein shakes','Peanut butter, banana and oat shakes with whey, for the gyms nearby.','food'],
  ['Cold-pressed ginger and lemon shots','Small wellness shots at the counter, an easy add-on to every order.','food']
+]},
+ p3:{t:1796214000000,items:[
+ ['Your name burned on the bun','Every burger gets the customer\'s initial (or a heart) burned onto the top bun with a small branding iron, done in front of them at the counter. Costs almost nothing, takes 3 seconds, and people photograph it and post it. Great for birthdays and couples too.','mkt']
 ]}};
 function applyPacks(){S.packs=S.packs||{};let added=0;for(const[k,pk]of Object.entries(PACKS)){if(S.packs[k])continue;const f=S.fields.find(x=>x.id==='jounieh')||S.fields[0];pk.items.forEach(([title,note,cat],n)=>{const id=k+'-'+n;if(S.del[id]||S.ideas.some(i=>i.id===id))return;S.ideas.push({id,field:f.id,title,note,cat,stars:3,harvest:false,created:pk.t+n,u:pk.t});added++});S.packs[k]=pk.t}return added}
 function example(){
@@ -378,7 +381,7 @@ const SEEDS=['smash burger shop','healthy restaurant','açaí and fresh juice ba
 function dedupe(){const seen=new Map();let n=0;const rank=i=>(i.harvest?4:0)+((i.imgs||[]).length?2:0)+((i.links||[]).length?2:0)+(i.u?1:0);
  for(const i of S.ideas.slice().sort((a,b)=>rank(b)-rank(a)||ts(b)-ts(a))){const k=i.field+'|'+String(i.title||'').trim().toLowerCase();if(!SEEDS.includes(String(i.title||'').trim().toLowerCase()))continue;if(seen.has(k)){S.del[i.id]=now();n++}else seen.set(k,i)}
  if(n)S.ideas=S.ideas.filter(i=>!(S.del[i.id]>ts(i)));return n}
-function apply(d){if(!d||!d.fields||!d.ideas)return;S=mergeData(d,S);fix();if(dedupe())save();{const n=applyPacks();if(n){save();toast(`${n} new ideas added. Delete the ones you don't like.`)}}keep();if(editing())later=true;else render()}
+function apply(d){if(!d||!d.fields||!d.ideas)return;S=mergeData(d,S);fix();if(dedupe())save();{const n=applyPacks();if(n){save();toast(n===1?`1 new idea added to Ideas.`:`${n} new ideas added. Delete the ones you don't like.`)}}keep();if(editing())later=true;else render()}
 async function sync(){if(!ckey)return;if(busy){dirty=true;return}busy=true;dirty=false;const sent=[...pend];try{const r=await api('PUT',S);if(r.status===401){lock('Password changed. Enter it again.');return}if(!r.ok)throw 0;apply(await r.json());sent.forEach(k=>pend.delete(k));setCloud('#5fae5a')}catch(e){setCloud('#d9573f');sent.forEach(k=>pend.delete(k));toast('Could not save. Check your internet.')}finally{busy=false;if(dirty&&ckey)pushT=setTimeout(sync,150);else if(sent.length&&!editing())render()}}
 async function unlock(v){ckey=v;try{const r=await api('GET');if(r.status===401){ckey='';return 'bad'}if(r.status===404){const r2=await api('PUT',S);if(!r2.ok)throw 0;apply(await r2.json())}else if(r.ok){const d=await r.json();if(d&&d.fields&&d.ideas){S=d;fix()}apply(d)}else throw 0;try{localStorage.setItem('orchard.key',v)}catch(e){}setCloud('#5fae5a');return 'ok'}catch(e){ckey='';return 'off'}}
 function lock(msg){ckey='';try{localStorage.removeItem('orchard.key')}catch(e){}$('#gateErr').textContent=msg||'';$('#gate').classList.remove('off');$('#sheetMenu').classList.remove('on');setTimeout(()=>$('#pass').focus(),300)}
