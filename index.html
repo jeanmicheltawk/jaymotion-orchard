@@ -294,7 +294,7 @@ select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-const KEY='orchard.v1',MAX=6,LISTS=['fields','ideas','notes','menu','people','costs','tasks'];
+const KEY='orchard.v1',LISTS=['fields','ideas','notes','menu','people','costs','tasks'];
 const CATS={concept:['Concept','#b07415'],food:['Food & drinks','#3d7a3a'],addon:['Add-on','#2f7a85'],event:['Events','#8a4fa0'],mkt:['Marketing','#c2412d'],other:['Other','#6e6a5d']};
 const SECTIONS=['Burgers','Sandwiches','Salads & bowls','Breakfast','Drinks','Sides','Desserts','Other'];
 const ROLES={Supplier:'#3d7a3a',Staff:'#2f7a85',Landlord:'#b07415','Lawyer / accountant':'#8a4fa0',Contractor:'#c2412d',Designer:'#5b6bb0',Other:'#6e6a5d'};
@@ -428,13 +428,13 @@ function vFile(){const f=field(),P=L('ideas').filter(i=>i.harvest),M=L('menu'),c
   <div class="meta"><span>${esc(f.place||'Jounieh, Lebanon')}</span><label>Opening <input type="date" data-ff="open" value="${esc(f.open||'')}" aria-label="Opening date"></label>${dt==null?'':dt>0?`<span class="count">${dt} days to go</span>`:dt===0?'<span class="count">Opening today</span>':'<span class="count">Open</span>'}</div></div>
   <div class="fileno"><span class="stamp">${P.length>=5?'READY':'IN PROGRESS'}</span></div></div>
  <div class="stats">
-  <button class="stat" data-go="ideas"><b>${P.length}/${MAX}</b><span>ideas picked</span><div class="bar"><i style="width:${P.length/MAX*100}%"></i></div></button>
+  <button class="stat" data-go="ideas"><b>${P.length}</b><span>ideas picked of ${L('ideas').length}</span><div class="bar"><i style="width:${L('ideas').length?P.length/L('ideas').length*100:0}%"></i></div></button>
   <button class="stat" data-go="todo"><b>${t.pct}%</b><span>to-do done</span><div class="bar"><i style="width:${t.pct}%"></i></div></button>
   <button class="stat" data-go="menu"><b>${M.length}</b><span>menu items${M.length?` · ${avgM}% margin`:''}</span></button>
   <button class="stat" data-go="money"><b class="${c.profit>=0?'good':'bad'}">${fmt(c.profit)}</b><span>profit / month</span></button>
  </div>
  <h2>The concept <small>${P.length} picked</small></h2>
- ${P.length?`<div class="grid cols">${P.sort((a,b)=>(a.cat==='concept'?-1:1)-(b.cat==='concept'?-1:1)||b.stars-a.stars).map((i,k)=>`<div class="card clipcard pk" style="animation-delay:${k*60}ms"><div class="polar" style="--c:${CATS[i.cat][1]}"><span class="clip"></span>${(i.imgs||[])[0]?`<img src="${esc(imgSrc(i.imgs[0]))}" data-zoom="${esc(i.imgs[0])}" alt="">`:`<div>${esc((i.title[0]||'?').toUpperCase())}</div>`}</div><div><span class="tag" style="--c:${CATS[i.cat][1]}">${CATS[i.cat][0]}</span><div style="font-weight:800;margin-top:6px">${esc(i.title)}</div><p class="cnote" style="cursor:default">${esc(i.note)}</p></div></div>`).join('')}</div>`:`<div class="empty">No ideas picked yet. Open <b>Ideas</b> and tap <b>Pick</b> on your favourites (up to 6).<br><br><button class="btn dark noprint" data-go="ideas">Go to ideas</button></div>`}
+ ${P.length?`<div class="grid cols">${P.sort((a,b)=>(a.cat==='concept'?-1:1)-(b.cat==='concept'?-1:1)||b.stars-a.stars).map((i,k)=>`<div class="card clipcard pk" style="animation-delay:${k*60}ms"><div class="polar" style="--c:${CATS[i.cat][1]}"><span class="clip"></span>${(i.imgs||[])[0]?`<img src="${esc(imgSrc(i.imgs[0]))}" data-zoom="${esc(i.imgs[0])}" alt="">`:`<div>${esc((i.title[0]||'?').toUpperCase())}</div>`}</div><div><span class="tag" style="--c:${CATS[i.cat][1]}">${CATS[i.cat][0]}</span><div style="font-weight:800;margin-top:6px">${esc(i.title)}</div><p class="cnote" style="cursor:default">${esc(i.note)}</p></div></div>`).join('')}</div>`:`<div class="empty">No ideas picked yet. Open <b>Ideas</b> and tap <b>Pick</b> on your favourites (as many as you want).<br><br><button class="btn dark noprint" data-go="ideas">Go to ideas</button></div>`}
  <h2>The menu <small>${M.length?`avg. ${avgM}% margin`:''}</small></h2>
  ${M.length?`<div style="overflow-x:auto"><table class="table"><thead><tr><th>Item</th><th class="n">Price</th><th class="n">Margin</th></tr></thead><tbody>${M.sort((a,b)=>SECTIONS.indexOf(a.sec)-SECTIONS.indexOf(b.sec)).slice(0,12).map(x=>`<tr><td>${esc(x.name)}<br><small class="label">${esc(x.sec||'')}</small></td><td class="n">$${(+x.price||0).toFixed(2)}</td><td class="n ${mgClass(marginOf(x))}">${marginOf(x)}%</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">No dishes yet. Add them in <b>Menu</b> with price and cost to see your margin.</div>`}
  <h2>The numbers</h2>
@@ -455,9 +455,9 @@ function ideaCard(i,k){const key='ideas:'+i.id,open=openKey===key;
   <div class="acts"><button class="btn red" data-del>Delete</button><button class="btn dark" data-open>Done</button></div></div>`:(i.note?`<p class="cnote" data-open>${esc(i.note)}</p>`:'')+mediaMini(i)}
  <div class="cfoot"><span class="tag" style="--c:${CATS[i.cat][1]}">${CATS[i.cat][0]}</span><span style="display:flex;align-items:center;gap:8px"><span class="stars">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${i.stars>=n?'on':''}" aria-label="${n} stars">★</button>`).join('')}</span><button class="pick${i.harvest?' on':''}" data-tog="harvest">${i.harvest?'Picked':'Pick'}</button></span></div></article>`}
 function vIdeas(){const all=L('ideas'),P=all.filter(i=>i.harvest);const show=(ideaTab==='picked'?P:all).filter(i=>!catF||i.cat===catF).sort((a,b)=>b.harvest-a.harvest||b.stars-a.stars||b.created-a.created);
- return `<h1>Ideas</h1><p class="lead">Drop every idea here. Star the good ones, and <b>pick</b> up to 6 for the final file.</p>
+ return `<h1>Ideas</h1><p class="lead">Drop every idea here. Star the good ones, and <b>pick</b> the ones you want in the final file.</p>
  <form class="addbar" data-add="ideas"><input class="in" name="title" placeholder="New idea…" autocomplete="off" aria-label="New idea"><button class="btn dark">Add</button></form>
- <div class="chips"><button class="chip${ideaTab==='all'?' on':''}" data-itab="all">All ${all.length}</button><button class="chip${ideaTab==='picked'?' on':''}" data-itab="picked">Picked ${P.length}/${MAX}</button><span style="width:8px"></span>${Object.entries(CATS).map(([c,[n,col]])=>{const v=all.filter(i=>i.cat===c).length;return v?`<button class="chip${catF===c?' on':''}" data-catf="${c}" style="${catF===c?'':`color:${col}`}">${n} ${v}</button>`:''}).join('')}</div>
+ <div class="chips"><button class="chip${ideaTab==='all'?' on':''}" data-itab="all">All ${all.length}</button><button class="chip${ideaTab==='picked'?' on':''}" data-itab="picked">Picked ${P.length}</button><span style="width:8px"></span>${Object.entries(CATS).map(([c,[n,col]])=>{const v=all.filter(i=>i.cat===c).length;return v?`<button class="chip${catF===c?' on':''}" data-catf="${c}" style="${catF===c?'':`color:${col}`}">${n} ${v}</button>`:''}).join('')}</div>
  <div class="grid cols">${show.map(ideaCard).join('')||`<div class="empty">${catF?'No ideas in this category yet.':ideaTab==='picked'?'Nothing picked yet.':'No ideas yet. Add your first one above.'}</div>`}</div>
  <h2>Ideas you might have missed</h2><div class="quick">${MISSED.filter(([t])=>!all.some(i=>i.title===t)).map(([t,c])=>`<button data-miss="${esc(t)}" data-cat="${c}">+ ${esc(t)}</button>`).join('')||'<span class="label">You added them all.</span>'}</div>`}
 
@@ -541,7 +541,7 @@ document.addEventListener('click',e=>{
  const dl=t.closest('[data-dellink]');if(x&&dl){x.links=(x.links||[]).filter((_,n)=>n!==+dl.dataset.dellink);touch(x);save(true);render();return}
  const st=t.closest('[data-set]');if(x&&st){const[k,v]=st.dataset.set.split(':');x[k]=v;touch(x);save();render();return}
  if(x&&t.closest('[data-star]')){const n=+t.closest('[data-star]').dataset.star;x.stars=x.stars===n?n-1:n;touch(x);save();render();return}
- const tg=t.closest('[data-tog]');if(x&&tg){const k=tg.dataset.tog;if(k==='harvest'&&!x.harvest&&L('ideas').filter(i=>i.harvest).length>=MAX){toast('You already picked 6. Unpick one first.');return}x[k]=!x[k];if(k==='harvest'&&x[k])slamId=x.id;touch(x);save(true);render();return}
+ const tg=t.closest('[data-tog]');if(x&&tg){const k=tg.dataset.tog;x[k]=!x[k];if(k==='harvest'&&x[k])slamId=x.id;touch(x);save(true);render();return}
  if(x&&t.closest('[data-del]')){delItem(list,x);return}
  if(x&&t.closest('[data-open]')){const key=list+':'+x.id;openKey=openKey===key?'':key;later=false;render();if(openKey)document.querySelector(`[data-id="${CSS.escape(x.id)}"] [data-f]`)?.focus();return}
  const it=t.closest('[data-itab]');if(it){ideaTab=it.dataset.itab;render();return}
