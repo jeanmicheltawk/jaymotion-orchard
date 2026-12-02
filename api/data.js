@@ -22,7 +22,9 @@ async function readStore() {
 const t = x => (x && x.u) || 0;
 const chk = x => (x && typeof x === 'object' ? x : { v: !!x, u: 0 });
 
-// Newest edit wins per idea, per business and per checklist item. Deletions are kept as tombstones.
+// Newest edit wins per item (ideas, notes, menu, people, costs, tasks, businesses), per checklist item
+// and per business money sheet. Deletions are kept as tombstones so they never come back.
+const LISTS = ['fields', 'ideas', 'notes', 'menu', 'people', 'costs', 'tasks'];
 function merge(a, b) {
   if (!a) return b;
   const del = { ...(a.del || {}) };
@@ -46,9 +48,15 @@ function merge(a, b) {
       }
     }
   }
+  const money = {};
+  for (const src of [a.money || {}, b.money || {}]) {
+    for (const [fid, o] of Object.entries(src)) if (o && (!money[fid] || t(o) >= t(money[fid]))) money[fid] = o;
+  }
   const packs = { ...(a.packs || {}) };
   for (const [k, ts] of Object.entries(b.packs || {})) packs[k] = Math.max(packs[k] || 0, ts);
-  return { v: 3, fields: pick(a.fields, b.fields), ideas: pick(a.ideas, b.ideas), checks, del, packs, updatedAt: Date.now() };
+  const out = { v: 4, checks, money, del, packs, updatedAt: Date.now() };
+  for (const k of LISTS) out[k] = pick(a[k], b[k]);
+  return out;
 }
 
 export default async function handler(req, res) {
