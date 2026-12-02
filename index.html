@@ -38,7 +38,7 @@ a{color:inherit}
 .cloud::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--c,#9a9483);box-shadow:0 0 0 2px var(--desk)}
 /* folder */
 .folder{max-width:880px;margin:0 auto;padding:0 10px 60px}
-.tabs{position:sticky;top:0;z-index:6;display:flex;gap:4px;overflow-x:auto;padding:8px 8px 0;scrollbar-width:none;background:linear-gradient(var(--desk) 70%,transparent)}
+.tabs{position:sticky;top:0;z-index:6;display:flex;gap:4px;overflow-x:auto;padding:10px 8px 0;scrollbar-width:none;background:var(--desk);box-shadow:0 -40px 0 var(--desk);border-bottom:8px solid var(--kraft);margin-bottom:-1px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;border:0;background:var(--kraft2);color:#3f301a;border-radius:12px 12px 0 0;padding:11px 15px 10px;font:600 13.5px 'IBM Plex Mono',monospace;display:flex;align-items:center;gap:7px;transform:translateY(5px);transition:transform .25s var(--ease),background .25s;min-height:46px}
 .tab:hover{transform:translateY(2px)}
@@ -190,6 +190,24 @@ select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='
 .av{width:44px;height:44px;border-radius:50%;background:var(--c,#ccc);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
 .calls{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .calls a{text-decoration:none}
+/* phone: fixed bottom bar */
+.bnav{display:none}
+.curtab{display:none}
+@media(max-width:720px){
+ .tabs{display:none}
+ .curtab{display:inline-flex;align-items:center;gap:6px;background:var(--kraft);color:#3f301a;border-radius:12px 12px 0 0;padding:9px 16px 6px;font:600 13.5px 'IBM Plex Mono',monospace;margin-left:10px}
+ .body{border-radius:0 16px 16px 16px}
+ .folder{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+ .bnav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(251,248,241,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+ .bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;color:var(--mute);font:700 10.5px Manrope,sans-serif;min-height:52px;position:relative}
+ .bnav svg{width:22px;height:22px;transition:transform .25s var(--ease)}
+ .bnav button.on{color:var(--ink)}
+ .bnav button.on::before{content:"";position:absolute;top:2px;width:44px;height:30px;border-radius:999px;background:var(--kraft);z-index:-1;animation:slam .3s var(--ease)}
+ .bnav button.on svg{transform:translateY(-1px)}
+ .bnav i{position:absolute;top:3px;right:calc(50% - 20px);min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font:700 10px/16px Manrope,sans-serif;font-style:normal;padding:0 4px}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ .menuSheet{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
 /* overlays */
 .gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(18,24,16,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .5s,visibility 0s .5s}
 .gate.off{opacity:0;visibility:hidden}
@@ -227,7 +245,7 @@ select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{
  body{background:#fff}
- .top,.tabs,.noprint,.toast,.menuSheet,.gate,.lb{display:none!important}
+ .top,.tabs,.bnav,.curtab,.noprint,.toast,.menuSheet,.gate,.lb{display:none!important}
  .folder{padding:0;max-width:none}
  .body{background:none;box-shadow:none;padding:0}
  .sheet{box-shadow:none;padding:0;min-height:0}
@@ -246,8 +264,10 @@ select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='
 
 <main class="folder">
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <span class="curtab" id="curtab"></span>
   <div class="body"><section class="sheet" id="view" aria-live="polite"></section></div>
 </main>
+<nav class="bnav" id="bnav" aria-label="Sections"></nav>
 
 <div class="gate" id="gate"><form id="gateForm">
   <span class="stamp">PRIVATE</span>
@@ -389,8 +409,13 @@ function daysTo(d){if(!d)return null;const t=new Date(d+'T00:00:00'),n=new Date(
 
 /* views */
 const TABS=[['file','The file'],['ideas','Ideas'],['notes','Notes'],['menu','Menu'],['money','Money'],['todo','To-do'],['people','People']];
+const ICON={file:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',ideas:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',notes:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',menu:'<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>',money:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>'};
+const SHORT={file:'File',ideas:'Ideas',notes:'Notes',menu:'Menu',money:'Money',todo:'To-do',people:'People'};
 function renderTabs(){const c={ideas:L('ideas').length,notes:L('notes').length,menu:L('menu').length,people:L('people').length,todo:todo().pct+'%'};
- $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab${view===k?' on':''}" data-go="${k}" aria-current="${view===k}">${n}${c[k]!=null?` <b>${c[k]}</b>`:''}</button>`).join('')}
+ $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab${view===k?' on':''}" data-go="${k}" aria-current="${view===k}">${n}${c[k]!=null?` <b>${c[k]}</b>`:''}</button>`).join('');
+ const picked=L('ideas').filter(i=>i.harvest).length;
+ $('#bnav').innerHTML=TABS.map(([k])=>`<button class="${view===k?'on':''}" data-go="${k}" aria-current="${view===k}" aria-label="${SHORT[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${SHORT[k]}${k==='ideas'&&picked?`<i>${picked}</i>`:''}</button>`).join('');
+ $('#curtab').textContent=(TABS.find(t=>t[0]===view)||TABS[0])[1]}
 
 function vFile(){const f=field(),P=L('ideas').filter(i=>i.harvest),M=L('menu'),c=calc(),t=todo(),costs=L('costs'),budget=costs.reduce((a,x)=>a+(+x.amount||0),0),paid=costs.filter(x=>x.paid).reduce((a,x)=>a+(+x.amount||0),0),dt=daysTo(f.open),notes=L('notes').sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.created-a.created).slice(0,3),ppl=L('people');
  const avgM=M.length?Math.round(M.reduce((a,x)=>a+marginOf(x),0)/M.length):0;
