@@ -24,7 +24,7 @@ const chk = x => (x && typeof x === 'object' ? x : { v: !!x, u: 0 });
 
 // Newest edit wins per item (ideas, notes, menu, people, costs, tasks, businesses), per checklist item
 // and per business money sheet. Deletions are kept as tombstones so they never come back.
-const LISTS = ['fields', 'ideas', 'notes', 'menu', 'people', 'costs', 'tasks'];
+const LISTS = ['fields', 'ideas', 'notes', 'menu', 'people', 'costs', 'tasks', 'vend'];
 function merge(a, b) {
   if (!a) return b;
   const del = { ...(a.del || {}) };
