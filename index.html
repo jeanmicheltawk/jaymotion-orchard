@@ -192,6 +192,33 @@ select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='
 .stampcard span.gift{border:2px solid var(--red);color:var(--red)}
 .days{display:grid;gap:6px;margin-top:8px}
 .days label{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;font-weight:700;font-size:14px}
+/* series */
+.hero{background:var(--ink);color:var(--paper);border-radius:var(--r);padding:18px;margin-top:6px}
+.hero small{color:#b8b2a2;font-size:13px}
+.hero .big{font:400 58px/1 'Instrument Serif',serif}
+.hero .big span{font-size:28px;color:#b8b2a2}
+.hero p{margin:10px 0 0;font:400 22px/1.2 'Instrument Serif',serif;color:#f0c36d}
+.pills{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) auto;gap:4px;align-items:center;margin:14px 0 6px}
+.pills i{height:10px;border-radius:5px;background:#3a3b33}
+.pills i.s1{background:var(--amber)}.pills i.s2{background:#5fae5a}
+.pills b{font:700 12px Manrope,sans-serif;color:var(--paper);background:var(--red);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.trail{position:relative;margin-top:8px}
+.trail::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;border-left:3px dotted var(--kraft2)}
+.ph{position:relative;margin:22px 0 8px 56px;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ep{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:start;margin-bottom:10px}
+.node{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 15px Manrope,sans-serif;border:2.5px dashed var(--dim);background:var(--paper);color:var(--mute);position:relative;z-index:1}
+.ep.s1 .node{border:0;background:var(--amber);color:#fff}
+.ep.s2 .node{border:0;background:var(--green);color:#fff}
+.ep.next .node{border:2.5px solid var(--red);color:var(--red);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.ep .card{margin:0}
+.ep .hook{font:italic 400 18px/1.3 'Instrument Serif',serif;color:var(--ink);margin:6px 0 0}
+.stbtn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stbtn button{border:1.5px solid var(--line);background:#fff;border-radius:10px;min-height:42px;font-weight:700}
+.stbtn button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.flag{display:flex;gap:10px;align-items:center;margin:18px 0 0 4px;font:400 24px 'Instrument Serif',serif}
+.conf{position:fixed;width:9px;height:14px;top:40%;left:50%;z-index:99;pointer-events:none;border-radius:2px;animation:conf 1.1s var(--ease) forwards}
+@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 /* people */
 .who{display:flex;gap:12px;align-items:center}
 .av{width:44px;height:44px;border-radius:50%;background:var(--c,#ccc);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
@@ -301,7 +328,7 @@ select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-const KEY='orchard.v1',LISTS=['fields','ideas','notes','menu','people','costs','tasks','vend'];
+const KEY='orchard.v1',LISTS=['fields','ideas','notes','menu','people','costs','tasks','vend','eps'];
 const CATS={concept:['Concept','#b07415'],food:['Food & drinks','#3d7a3a'],addon:['Add-on','#2f7a85'],event:['Events','#8a4fa0'],mkt:['Marketing','#c2412d'],other:['Other','#6e6a5d']};
 const SECTIONS=['Burgers','Sandwiches','Salads & bowls','Breakfast','Drinks','Sides','Desserts','Other'];
 const ROLES={Supplier:'#3d7a3a',Staff:'#2f7a85',Landlord:'#b07415','Lawyer / accountant':'#8a4fa0',Contractor:'#c2412d',Designer:'#5b6bb0',Other:'#6e6a5d'};
@@ -318,6 +345,25 @@ const MONEY0={ticket:11,food:33,perDay:30,days:30,rent:3000,power:400,staff:1800
 const VSECTIONS=['Salads','Wraps','Drinks','Desserts','Snacks'];
 // Starter set for a 24/7 salad & wrap machine: name, section, price, cost, sold per night (rough estimates)
 const VSTARTER=[['Taouk Caesar salad','Salads',6.5,2.3,3],['Fattoush with chicken','Salads',6,2.1,2],['Tabbouleh','Salads',5,1.4,2],['Taouk wrap','Wraps',5,1.7,4],['Halloumi wrap','Wraps',4.5,1.6,3],['Labneh wrap','Wraps',3.5,1,2],['Water','Drinks',1,.25,4],['Mint lemonade','Drinks',2.5,.6,2],['Jallab','Drinks',2.5,.7,2],['Ashta cup','Desserts',3,.9,2],['Riz bi halib','Desserts',2.5,.6,1],['Fruit cup','Desserts',3,1.1,1]];
+const PHASES=['The why','The place','The build','Food & team','Opening'];
+// The 15-episode series to the opening: number, phase, title, what it shows, the first line to say
+const EPS=[[1,0,'Who I am','KSA, computer science, the dream','I\'m a developer from Riyadh… and I\'m opening a restaurant in Jounieh. Follow the whole trip.'],
+ [2,0,'The concept','Office lunch, the souk at night, vending','Lunch for offices, the souk at night, and a machine that never closes.'],
+ [3,0,'The budget','$30k, no secrets','$30,000. That\'s all I have to open a restaurant in Lebanon. Here\'s every dollar.'],
+ [4,1,'Hunting','Touring units in the souk','I visited five shops in Jounieh souk today. One of them is the one.'],
+ [5,1,'The keys','Lease signed','I just signed. This is my restaurant.'],
+ [6,1,'Before','Empty shop tour','Look at it now. In six weeks you won\'t recognise it.'],
+ [7,2,'Kitchen buy','Used vs new equipment','I need a full kitchen for $8,000. Used or new?'],
+ [8,2,'Renovation','Timelapse','Thirty days in thirty seconds.'],
+ [9,2,'I code it','Building the QR ordering app','I\'m a programmer, so I built my own ordering app. No waiters.'],
+ [10,3,'The chef','Hiring day','Five chefs made me taouk today. Only one gets the job.'],
+ [11,3,'You vote','Followers pick the menu','You choose my menu. Comment A or B.'],
+ [12,3,'The machine','The vending machine arrives','A restaurant that never closes? Meet the machine.'],
+ [13,4,'Tastings','Free lunch boxes to offices','I gave free lunch to thirty offices. Here\'s what they said.'],
+ [14,4,'Soft open','Friends and family test it','Friends and family test everything tonight. Be brutally honest.'],
+ [15,4,'Opening','Doors open at 12 PM','Day one. Doors open at 12. You were here from episode one.']];
+const RITUALS=[['cost','Cost of the day','One thing you paid for today, and how much.'],['qa','Q&A in stories','Answer three questions from followers.'],['drone','Souk drone shot','Golden hour over the souk and the bay.']];
+const ST=['Idea','Filmed','Posted'];
 const WEEK=['Mon','Tue','Wed','Thu','Fri','Sat'];
 // Why customers come back, and the marketing plan. Stored as checks, so they sync like the to-do list.
 const KEEP=[['r-recipe','Fixed recipes, weighed portions','Same taste every single time. This matters most.'],['r-fast','Office lunch delivered by 1 PM','People forgive a late delivery once, not twice.'],['r-plan','Monthly office plan','Offices on a plan stop choosing where to eat.'],['r-stamp','10th meal free in the app','Set it up in the loyalty card above.'],['r-special','A daily special for each weekday','Plan them below so the menu never gets boring.'],['r-usual','“Your usual?” in the app','The QR app remembers each regular\'s last order.'],['r-names','Staff learn regulars\' names','']];
@@ -465,7 +511,7 @@ function vFile(){const vc=vcalc(),f=field(),P=L('ideas').filter(i=>i.harvest),M=
  <h2>The menu <small>${M.length?`avg. ${avgM}% margin`:''}</small></h2>
  ${M.length?`<div style="overflow-x:auto"><table class="table"><thead><tr><th>Item</th><th class="n">Price</th><th class="n">Margin</th></tr></thead><tbody>${M.sort((a,b)=>SECTIONS.indexOf(a.sec)-SECTIONS.indexOf(b.sec)).slice(0,12).map(x=>`<tr><td>${esc(x.name)}<br><small class="label">${esc(x.sec||'')}</small></td><td class="n">$${(+x.price||0).toFixed(2)}</td><td class="n ${mgClass(marginOf(x))}">${marginOf(x)}%</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">No dishes yet. Add them in <b>Menu</b> with price and cost to see your margin.</div>`}
  <h2>The numbers</h2>
- <div class="kv"><div><small>Sales / month</small><b>${fmt(c.sales)}</b></div><div><small>Profit / month</small><b class="${c.profit>=0?'good':'bad'}">${fmt(c.profit)}</b></div><div><small>Break-even</small><b>${c.be} / day</b></div>${vc.n?`<div><small>Vending / month</small><b class="${vc.profit>=0?'good':'bad'}">${fmt(vc.profit)}</b><small>${vc.units} sold a night</small></div>`:''}<div><small>Startup budget</small><b>${fmt(budget)}</b>${budget?`<small>${fmt(paid)} paid</small>`:''}</div></div>
+ <div class="kv"><div><small>Sales / month</small><b>${fmt(c.sales)}</b></div><div><small>Profit / month</small><b class="${c.profit>=0?'good':'bad'}">${fmt(c.profit)}</b></div><div><small>Break-even</small><b>${c.be} / day</b></div>${L('eps').length?`<div><small>Video series</small><b>${series().posted} / ${L('eps').length}</b><small>episodes posted</small></div>`:''}${vc.n?`<div><small>Vending / month</small><b class="${vc.profit>=0?'good':'bad'}">${fmt(vc.profit)}</b><small>${vc.units} sold a night</small></div>`:''}<div><small>Startup budget</small><b>${fmt(budget)}</b>${budget?`<small>${fmt(paid)} paid</small>`:''}</div></div>
  <h2>Next to do <small>${t.done}/${t.total}</small></h2>
  ${t.next.length?`<div>${t.next.map(x=>`<div class="row"><span class="box"></span><span class="grow">${esc(x)}</span></div>`).join('')}</div>`:'<div class="empty">Everything is done. Time to open!</div>'}
  <h2>Notes <small>${L('notes').length}</small></h2>
@@ -539,7 +585,35 @@ function vPeople(){const P=L('people').sort((a,b)=>Object.keys(ROLES).indexOf(a.
   ${open?`<div class="edit"><input class="in" data-f="name" value="${esc(p.name)}" aria-label="Name"><select class="in" data-f="role" aria-label="Role">${Object.keys(ROLES).map(r=>`<option${p.role===r?' selected':''}>${r}</option>`).join('')}</select><input class="in" data-f="phone" type="tel" value="${esc(p.phone||'')}" aria-label="Phone"><textarea class="in" data-f="note" placeholder="Notes: prices, what they sell…" aria-label="Note">${esc(p.note||'')}</textarea><div class="acts"><button class="btn red sm" data-del>Delete</button><button class="btn dark sm" data-open>Done</button></div></div>`:
   d?`<div class="calls"><a class="btn sm" href="tel:${esc(d)}">Call ${esc(p.phone)}</a><a class="btn sm" href="https://wa.me/${esc(d.replace(/^\+/,''))}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}</div>`}).join('')||'<div class="empty">No contacts yet.</div>'}</div>`}
 
-let growTab='vend';
+let growTab='series';
+const wkOf=d=>{const t=new Date(d);t.setHours(0,0,0,0);t.setDate(t.getDate()+3-(t.getDay()+6)%7);const w1=new Date(t.getFullYear(),0,4);return t.getFullYear()+'w'+(1+Math.round(((t-w1)/864e5-3+(w1.getDay()+6)%7)/7))};
+function seedEps(){const f=field();if(L('eps').length)return;let n=0;EPS.forEach(([no,ph,title,sub,hook])=>{const id=f.id+'-ep'+no;if(S.del[id]||S.eps.some(e=>e.id===id))return;S.eps.push({id,field:f.id,no,ph:PHASES[ph],title,sub,hook,status:0,views:0,date:'',created:no,u:1});n++});if(n)save()}
+function series(){const E=L('eps').sort((a,b)=>a.no-b.no),posted=E.filter(e=>+e.status===2),weeks=new Set(posted.filter(e=>e.date).map(e=>wkOf(e.date+'T12:00:00')));
+ let d=new Date(),streak=0;if(!weeks.has(wkOf(d)))d.setDate(d.getDate()-7);while(weeks.has(wkOf(d))){streak++;d.setDate(d.getDate()-7)}
+ return{E,posted:posted.length,filmed:E.filter(e=>+e.status===1).length,views:E.reduce((a,e)=>a+(+e.views||0),0),streak,next:E.find(e=>+e.status<2)}}
+function pep(n,t){return t===0?'Episode 1 is the hardest one. Film it today, post it tomorrow.':n===t?'You did it. Every step is on film. Doors open.':n<4?'You started. Keep the rhythm: two or three a week.':n<8?'People are following now. Don\'t stop.':n<12?'Past halfway. The opening is getting real.':'Almost there. The souk is waiting.'}
+function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const C=['#5fae5a','#e0a83a','#c2412d','#2f7a85','#dcb57c'];for(let k=0;k<36;k++){const i=document.createElement('i');i.className='conf';i.style.background=C[k%C.length];i.style.setProperty('--x',(Math.random()*360-180)+'px');i.style.setProperty('--y',(Math.random()*-320-40)+'px');i.style.setProperty('--r',(Math.random()*720-360)+'deg');document.body.appendChild(i);setTimeout(()=>i.remove(),1200)}}
+function epRow(e,nextId){const st=+e.status||0,open=openKey==='eps:'+e.id;
+ return `<div class="ep s${st}${e.id===nextId?' next':''}"><span class="node">${st===2?'✓':st===1?'●':e.no}</span>
+ <div class="card" data-list="eps" data-id="${esc(e.id)}"><div class="crow"><button class="ctitle" data-open>Ep ${e.no} · ${esc(e.title)}<br><span class="label">${esc(e.sub||'')}</span></button>${st===2?`<span class="stamp">POSTED</span>`:st===1?'<span class="tag" style="--c:#b07415">Filmed</span>':''}</div>
+ ${open?`<div class="edit"><div class="stbtn">${ST.map((n,k)=>`<button data-epst="${k}" class="${st===k?'on':''}">${n}</button>`).join('')}</div>
+  <input class="in" data-f="title" value="${esc(e.title)}" aria-label="Episode title"><input class="in" data-f="sub" value="${esc(e.sub||'')}" placeholder="What it shows" aria-label="What it shows">
+  <label class="label">First line (the hook)<textarea class="in" data-f="hook" aria-label="Hook">${esc(e.hook||'')}</textarea></label>
+  <div class="two"><label class="label">Views<input class="in" data-f="views" data-num type="number" inputmode="numeric" min="0" value="${+e.views||0}"></label><label class="label">Posted on<input class="in" data-f="date" type="date" value="${esc(e.date||'')}"></label></div>
+  <div class="acts"><button class="btn red sm" data-del>Delete</button><button class="btn dark sm" data-open>Done</button></div></div>`
+ :`${e.hook&&st<2?`<p class="hook" data-open>“${esc(e.hook)}”</p>`:''}${st===2?`<div class="cfoot"><span class="label">${e.date?new Date(e.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''}</span><span class="label">${(+e.views||0).toLocaleString('en-US')} views</span></div>`:''}`}</div></div>`}
+function vGrowSeries(){seedEps();const f=field(),s=series(),E=s.E,dt=daysTo(f.open),ck=S.checks[f.id]||{},wk=wkOf(new Date()),R=RITUALS.map(([k,t,h])=>['wk-'+wk+'-'+k,t,h]),rd=R.filter(([id])=>isOn(ck[id])).length;
+ const groups=[...PHASES,...new Set(E.map(e=>e.ph).filter(p=>!PHASES.includes(p)))];
+ return `<div class="hero"><small>The road to opening day</small><div class="big">${s.posted}<span> / ${E.length} posted</span></div>
+ <div class="pills" style="--n:${Math.max(E.length,1)}">${E.map(e=>`<i class="s${+e.status||0}" title="Ep ${e.no}"></i>`).join('')}<b>${dt==null?'Opening':dt>0?dt+' days':'Open'}</b></div>
+ <p>${pep(s.posted,E.length)}</p>
+ <div class="res2"><div><small>Week streak</small><b>${s.streak} ${s.streak===1?'week':'weeks'}</b></div><div><small>Total views</small><b>${s.views.toLocaleString('en-US')}</b></div>${s.next?`<div style="grid-column:1/-1"><small>Next up</small><b style="font-size:17px;white-space:normal">Ep ${s.next.no} · ${esc(s.next.title)}</b></div>`:''}</div></div>
+ ${dt==null?'<p class="label" style="margin-top:8px">Set the opening date on the File page to see the countdown.</p>':''}
+ <h2>This week <small>${rd}/${R.length}</small></h2>${R.map(c=>chkRow(ck,c)).join('')}
+ <h2>The series</h2><p class="label">Tap an episode to mark it filmed or posted, edit the hook and add the views.</p>
+ <div class="trail">${groups.map(g=>{const I=E.filter(e=>e.ph===g);return I.length?`<div class="ph">${esc(g)}</div>${I.map(e=>epRow(e,s.next&&s.next.id)).join('')}`:''}).join('')}</div>
+ <div class="flag"><span class="node" style="border:0;background:var(--red);color:#fff">⚑</span>Opening day${f.open?` · ${new Date(f.open+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`:''}</div>
+ <h2>Add an episode</h2><form class="addbar" data-add="eps"><input class="in" name="title" placeholder="e.g. Behind the scenes: first delivery" autocomplete="off" aria-label="Episode title"><button class="btn dark">Add</button></form>`}
 function chkRow(ck,[id,txt,h]){return `<div class="row${isOn(ck[id])?' done':''}${pend.has(id)?' wait':''}" data-chk="${id}" role="checkbox" aria-checked="${isOn(ck[id])}" tabindex="0" style="cursor:pointer"><span class="box${isOn(ck[id])?' on':''}">${isOn(ck[id])?'✓':''}</span><span class="grow">${esc(txt)}${h?`<small>${esc(h)}</small>`:''}</span></div>`}
 function vendOut(){const m=money(),v=vcalc(m);
  return `<small>Vending profit per month</small><div class="big" style="${v.profit>=0?'color:#9bd98f':'color:#ff8f78'}">${fmt(v.profit)}</div><small>${v.units} items a night · ${fmt(v.night)} a night · ${fmt(v.sales)} a month</small>
@@ -573,9 +647,9 @@ function vGrowLoyal(){const m=money(),ck=S.checks[field().id]||{},sp=m.specials|
 function vGrowMkt(){const ck=S.checks[field().id]||{},all=MKT.flatMap(g=>g[1]),done=all.filter(([id])=>isOn(ck[id])).length;
  return `<p class="lead">The marketing plan, step by step. <b>${done} of ${all.length}</b> done.</p><div class="prog"><i style="width:${all.length?done/all.length*100:0}%"></i></div>
  ${MKT.map(([g,items])=>`<h2>${g}</h2>${items.map(c=>chkRow(ck,c)).join('')}`).join('')}`}
-function vGrow(){const T=[['vend','Vending'],['loyal','Come back'],['mkt','Marketing']];
+function vGrow(){const T=[['series','Series'],['vend','Vending'],['loyal','Come back'],['mkt','Marketing']];
  return `<h1>Grow</h1><div class="chips">${T.map(([k,n])=>`<button class="chip${growTab===k?' on':''}" data-gtab="${k}">${n}</button>`).join('')}</div>
- ${growTab==='loyal'?vGrowLoyal():growTab==='mkt'?vGrowMkt():vGrowVend()}`}
+ ${growTab==='series'?vGrowSeries():growTab==='loyal'?vGrowLoyal():growTab==='mkt'?vGrowMkt():vGrowVend()}`}
 
 const VIEWS={file:vFile,grow:vGrow,ideas:vIdeas,notes:vNotes,menu:vMenu,money:vMoney,todo:vTodo,people:vPeople};
 function render(anim){const f=field();
@@ -609,6 +683,7 @@ document.addEventListener('click',e=>{
  const tg=t.closest('[data-tog]');if(x&&tg){const k=tg.dataset.tog;x[k]=!x[k];if(k==='harvest'&&x[k])slamId=x.id;touch(x);save(true);render();return}
  if(x&&t.closest('[data-del]')){delItem(list,x);return}
  if(x&&t.closest('[data-open]')){const key=list+':'+x.id;openKey=openKey===key?'':key;later=false;render();if(openKey)document.querySelector(`[data-id="${CSS.escape(x.id)}"] [data-f]`)?.focus();return}
+ const es=t.closest('[data-epst]');if(x&&es){const v=+es.dataset.epst,was=+x.status||0;x.status=v;if(v===2&&!x.date)x.date=new Date().toISOString().slice(0,10);if(v<2)x.date='';touch(x);save(true);render();if(v===2&&was<2){burst();toast(`Ep ${x.no} posted. ${series().posted} down, keep going!`)}return}
  const gt=t.closest('[data-gtab]');if(gt){growTab=gt.dataset.gtab;render();return}
  if(t.closest('#vStarter')){VSTARTER.forEach(([name,sec,price,cost,per])=>addItem('vend',{name,sec,price,cost,per}));render();toast('12 items loaded. Tap one to change its price.');return}
  const it=t.closest('[data-itab]');if(it){ideaTab=it.dataset.itab;render();return}
@@ -636,6 +711,7 @@ document.addEventListener('submit',e=>{const f=e.target;
  else if(list==='people'){if(!v('name'))return;addItem('people',{name:v('name'),role:v('role'),phone:v('phone'),note:''})}
  else if(list==='costs'){if(!v('name'))return;addItem('costs',{name:v('name'),amount:+v('amount')||0,paid:false})}
  else if(list==='vend'){if(!v('name'))return;addItem('vend',{name:v('name'),sec:v('sec'),price:+v('price')||0,cost:+v('cost')||0,per:+v('per')||0})}
+ else if(list==='eps'){if(!v('title'))return;const no=Math.max(0,...L('eps').map(e=>+e.no||0))+1;addItem('eps',{no,ph:'Extra',title:v('title'),sub:'',hook:'',status:0,views:0,date:''})}
  else if(list==='tasks'){if(!v('text'))return;addItem('tasks',{text:v('text'),done:false})}
  render();document.querySelector(`[data-add="${list}"] .in`)?.focus()});
 function outs(){const a=$('#moneyOut'),b=$('#vendOut'),c=$('#loyOut');if(a)a.innerHTML=moneyOut();if(b)b.innerHTML=vendOut();if(c)c.innerHTML=loyOut()}
@@ -656,7 +732,7 @@ document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.close
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==view&&VIEWS[h])go(h)});
 
 function fileText(){const f=field(),P=L('ideas').filter(i=>i.harvest),M=L('menu'),c=calc(),t=todo();
- return [`${f.shop||f.name} — the file`,f.open?`Opening: ${f.open}`:'','',`CONCEPT (${P.length} picked)`,...P.map(i=>`• ${i.title}${i.note?' — '+i.note:''}`),'',`MENU (${M.length})`,...M.map(x=>`• ${x.name}: $${(+x.price||0).toFixed(2)} (${marginOf(x)}% margin)`),'','NUMBERS',`Sales/month: ${fmt(c.sales)} · Profit/month: ${fmt(c.profit)} · Break-even: ${c.be}/day`,...(vcalc().n?[`Vending: ${vcalc().units} items a night · ${fmt(vcalc().profit)} profit/month`]:[]),'',`TO-DO: ${t.done}/${t.total} done`,...t.next.map(x=>`☐ ${x}`)].filter((l,k,a)=>l!==''||a[k-1]!=='').join('\n')}
+ return [`${f.shop||f.name} — the file`,f.open?`Opening: ${f.open}`:'','',`CONCEPT (${P.length} picked)`,...P.map(i=>`• ${i.title}${i.note?' — '+i.note:''}`),'',`MENU (${M.length})`,...M.map(x=>`• ${x.name}: $${(+x.price||0).toFixed(2)} (${marginOf(x)}% margin)`),'','NUMBERS',`Sales/month: ${fmt(c.sales)} · Profit/month: ${fmt(c.profit)} · Break-even: ${c.be}/day`,...(L('eps').length?[`Video series: ${series().posted}/${L('eps').length} episodes posted`]:[]),...(vcalc().n?[`Vending: ${vcalc().units} items a night · ${fmt(vcalc().profit)} profit/month`]:[]),'',`TO-DO: ${t.done}/${t.total} done`,...t.next.map(x=>`☐ ${x}`)].filter((l,k,a)=>l!==''||a[k-1]!=='').join('\n')}
 
 fix();view=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'file';render(true);
 if(ckey){$('#gate').classList.add('off');setCloud('#e0a83a');sync()}else lock();
